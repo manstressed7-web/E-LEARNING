@@ -1,0 +1,12 @@
+<!doctype html>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Login EduNova</title>
+<style>body{font-family:sans-serif;max-width:360px;margin:64px auto;padding:0 16px}input,button{width:100%;box-sizing:border-box;font-size:16px;padding:10px;margin:6px 0}</style>
+<h2>Login EduNova</h2>
+<p style="color:#c00">{{ pesan }}</p>
+<form method="post">
+{% csrf_token %}
+<input type="email" name="email" placeholder="Email" required>
+<input type="password" name="password" placeholder="Password" required>
+<button>Log in</button>
+</form>
