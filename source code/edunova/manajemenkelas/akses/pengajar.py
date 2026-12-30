@@ -6,7 +6,7 @@ CRUD = BACA | {'create', 'update', 'partial_update', 'destroy'}
 
 IZIN = {
     'mata-kuliah': BACA,
-    'kelas': CRUD,
+    'kelas': BACA | {'update', 'partial_update'},      # buat & hapus kelas hanya admin
     'enrollment': BACA,                                   # daftar peserta
     'materi': CRUD | {'unduh'},
     'tugas': CRUD,
