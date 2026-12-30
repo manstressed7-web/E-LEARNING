@@ -54,7 +54,8 @@ class MataKuliahSerializer(Dasar):
 
 class KelasSerializer(Dasar):
     id_mk = serializers.PrimaryKeyRelatedField(source='mata_kuliah', queryset=models.MataKuliah.objects.all(), allow_null=True, required=False)
-    id_pengajar = serializers.PrimaryKeyRelatedField(source='pengajar', queryset=models.Users.objects.all())
+    id_pengajar = serializers.PrimaryKeyRelatedField(source='pengajar', queryset=models.Users.objects.filter(role='pengajar'),
+        error_messages={'does_not_exist': 'Dosen pengampu harus user dengan role pengajar.'})
     class Meta:
         model = models.Kelas
         fields = ['id_kelas', 'id_mk', 'id_pengajar', 'nama_kelas', 'deskripsi', 'kode_kelas', 'created_at']
