@@ -1,3 +1,4 @@
+from django.db.models import ProtectedError
 from django.http import FileResponse, Http404
 from django.utils import timezone
 from rest_framework import viewsets
@@ -34,11 +35,16 @@ class RoleViewSet(viewsets.ModelViewSet):
     def get_serializer(self, *args, **kwargs):
         if 'data' in kwargs:
             data = {k: kwargs['data'][k] for k in kwargs['data']}
+            if self.resource == 'kelas' and self.request.user.role == 'pengajar' and 'id_pengajar' in data:
+                raise PermissionDenied('Hanya admin yang boleh menentukan dosen pengampu.')
             kolom = PEMILIK.get((self.resource, self.request.user.role))
             if kolom:
                 data.pop(kolom, None)
                 if self.action == 'create':
                     data[kolom] = self.request.user.pk
+                elif self.action == 'update':  # PUT: pertahankan pemilik lama
+                    attr = 'pengajar_id' if kolom == 'id_pengajar' else f'{kolom}_id'
+                    data[kolom] = getattr(args[0], attr)
             if self.resource == 'pengumpulan-tugas':
                 if self.request.user.role == 'siswa':
                     data.pop('nilai', None)
@@ -63,6 +69,12 @@ class RoleViewSet(viewsets.ModelViewSet):
     def perform_update(self, serializer):
         self.cek_tulis(serializer)
         serializer.save()
+
+    def perform_destroy(self, instance):
+        try:
+            instance.delete()
+        except ProtectedError:
+            raise ValidationError({'detail': 'Tidak bisa dihapus karena masih dipakai oleh kelas.'})
 
     def kirim_file(self, field):
         f = getattr(self.get_object(), field)
